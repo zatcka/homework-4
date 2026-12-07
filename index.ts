@@ -11,6 +11,22 @@ interface Order {
 const COURIER_DELIVERY_COST = 300;
 const URGENCY_FEE = 500;
 
+function validateOrder(order: Order): string | null {
+  if (order.name.trim() === "") {
+    return "название товара не должно быть пустым";
+  }
+
+  if (!Number.isFinite(order.unitPrice) || order.unitPrice < 0) {
+    return "цена должна быть неотрицательным конечным числом";
+  }
+
+  if (!Number.isInteger(order.quantity) || order.quantity <= 0) {
+    return "количество должно быть целым числом больше 0";
+  }
+
+  return null;
+}
+
 function calculateOrder(order: Order) {
   const subtotal = order.unitPrice * order.quantity;
   const deliveryCost = order.delivery === "courier" ? COURIER_DELIVERY_COST : 0;
@@ -26,6 +42,12 @@ function calculateOrder(order: Order) {
 }
 
 function printOrder(order: Order): void {
+  const error = validateOrder(order);
+  if (error !== null) {
+    console.log(`Ошибка заказа «${order.name}»: ${error}`);
+    return;
+  }
+
   const result = calculateOrder(order);
   console.log(
     `${order.name} | подытог: ${result.subtotal} | доставка: ${result.deliveryCost} | срочность: ${result.urgencyFee} | итог: ${result.total}`
@@ -46,6 +68,20 @@ const orders: Order[] = [
     quantity: 2,
     delivery: "courier",
     urgent: true,
+  },
+  {
+    name: "Значок",
+    unitPrice: 150,
+    quantity: 0,
+    delivery: "pickup",
+    urgent: false,
+  },
+  {
+    name: "Плакат",
+    unitPrice: -100,
+    quantity: 1,
+    delivery: "courier",
+    urgent: false,
   },
 ];
 
